@@ -40,6 +40,10 @@
 .dimension-label>label:first-child{font-size:14px}.dimension-label>label>span,.toggle-label{font-size:12px}.dimension-input{font-size:19px}.dimension-input::placeholder{font-size:13px}
 .dimension-help{font-size:11px;flex-wrap:wrap;gap:9px}.text-button{font-size:12px}.quote-lines-heading{font-size:14px}.quote-lines-heading>span:last-child{font-size:12px}
 .quote-lines th{font-size:12px}.quote-lines td{font-size:14px}.quote-lines .quote-unit-price{font-size:13px}.quote-unit-price small{font-size:11px}
+.quote-lines td{padding:4px 7px;line-height:20px;overflow:hidden;text-overflow:ellipsis}
+.quote-lines .quote-product{display:block;font-size:12px;line-height:18px;color:var(--secondary);overflow:hidden;text-overflow:ellipsis}
+.quote-lines .row-tag{display:block;width:fit-content;margin:1px 0 0;line-height:14px;padding:0 4px}
+.quote-lines .quote-errors,.quote-lines .error-text{color:var(--coral);font-size:12px}
 .quote-total.spotlight-card{padding:0;background:radial-gradient(ellipse at 100% 100%,var(--edge-glow),transparent 80%),var(--panel-raised);box-shadow:none;border:1px solid var(--line);border-radius:7px}
 .quote-total .spotlight-card__border{display:none}
 .quote-meta{font-size:12px}.quote-amount>div>span{font-size:14px}.quote-amount>div>small{font-size:10px}.quote-amount>strong{font-size:39px}

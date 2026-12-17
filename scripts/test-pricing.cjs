@@ -34,18 +34,18 @@ test('copy formats match single automatic, multi-sheet automatic and precise but
   assert.equal(formatQuoteForCopy(result, {automatic:true}), '100*100的价格是74元');
   assert.equal(formatQuoteForCopy(result), '100*100 = 74.88元');
   const example = await quote('100*100\n123*540', '1', {customPrice:40});
-  assert.equal(formatQuoteForCopy(example, {automatic:true}), '100*100 = 40.00元\n123*540 = 265.68元\n两张\n总价格305元');
-  assert.equal(formatQuoteForCopy(example), '100*100 = 40元\n123*540 = 265.68元\n总价格305.68元');
+  assert.equal(formatQuoteForCopy(example, {automatic:true}), '100*100 1张 = 40.00元\n123*540 1张 = 265.68元\n共两张\n总价格305元');
+  assert.equal(formatQuoteForCopy(example), '100*100 1张 = 40.00元\n123*540 1张 = 265.68元\n共两张\n总价格305.68元');
   const requested = await quote('100*100\n200*200','1',{customPrice:40});
-  assert.equal(formatQuoteForCopy(requested,{automatic:true}),'100*100 = 40.00元\n200*200 = 160.00元\n两张\n总价格200元');
-  assert.equal(formatQuoteForCopy(requested),'100*100 = 40元\n200*200 = 160元\n总价格200元');
+  assert.equal(formatQuoteForCopy(requested,{automatic:true}),'100*100 1张 = 40.00元\n200*200 1张 = 160.00元\n共两张\n总价格200元');
+  assert.equal(formatQuoteForCopy(requested),'100*100 1张 = 40.00元\n200*200 1张 = 160.00元\n共两张\n总价格200元');
   assert.equal(formatQuoteForCopy(await quote('100*100','1',{customPrice:40}),{automatic:true}),'100*100的价格是40元');
   const multiple = await quote('100*100*2\n100*100', '1', { customPrice: 74.88 });
-  assert.equal(formatQuoteForCopy(multiple, {automatic:true}), '100*100*2 = 149.76元\n100*100 = 74.88元\n三张\n总价格224元');
-  assert.equal(formatQuoteForCopy(multiple), '100*100*2 = 149.76元\n100*100 = 74.88元\n总价格224.64元');
+  assert.equal(formatQuoteForCopy(multiple, {automatic:true}), '100*100 2张 = 149.76元\n100*100 1张 = 74.88元\n共三张\n总价格224元');
+  assert.equal(formatQuoteForCopy(multiple), '100*100 2张 = 149.76元\n100*100 1张 = 74.88元\n共三张\n总价格224.64元');
   const repeated = await quote('100*100*2','1',{customPrice:40});
-  assert.equal(formatQuoteForCopy(repeated,{automatic:true}),'100*100*2 = 80.00元\n两张\n总价格80元');
-  assert.equal(formatQuoteForCopy(repeated),'100*100*2 = 80元\n总价格80元');
+  assert.equal(formatQuoteForCopy(repeated,{automatic:true}),'100*100 2张 = 80.00元\n共两张\n总价格80元');
+  assert.equal(formatQuoteForCopy(repeated),'100*100 2张 = 80.00元\n共两张\n总价格80元');
   assert.equal(formatQuoteForCopy(await quote('100*100', '1', { customPrice: 0.99 }), {automatic:true}), '100*100的价格是0元');
   const ready = await quote('60*90');
   assert.equal(ready.rows[0].readyMade,true);
@@ -53,9 +53,9 @@ test('copy formats match single automatic, multi-sheet automatic and precise but
   assert.equal(formatQuoteForCopy(ready),'60*90 = 18.8元');
   const mixed = await quote('60*90\n123*540');
   assert.deepEqual(mixed.rows.map(row=>row.readyMade),[true,false]);
-  assert.equal(formatQuoteForCopy(mixed,{automatic:true}),'60*90 = 18.80元\n123*540 = 265.68元\n两张\n总价格284元');
-  assert.equal(formatQuoteForCopy(mixed),'60*90 = 18.8元\n123*540 = 265.68元\n总价格284.48元');
-  assert.equal(formatQuoteForCopy(await quote('60*90*2'),{automatic:true}),'60*90*2 = 37.60元\n两张\n总价格37元');
+  assert.equal(formatQuoteForCopy(mixed,{automatic:true}),'60*90 1张 = 18.80元\n123*540 1张 = 265.68元\n共两张\n总价格284元');
+  assert.equal(formatQuoteForCopy(mixed),'60*90 1张 = 18.80元\n123*540 1张 = 265.68元\n共两张\n总价格284.48元');
+  assert.equal(formatQuoteForCopy(await quote('60*90*2'),{automatic:true}),'60*90 2张 = 37.60元\n共两张\n总价格37元');
   assert.equal(formatQuoteForCopy(await quote('60*90','1',{readyMade:false}),{automatic:true}),'60*90的价格是24元');
   for (const automatic of [false,true]) {
     assert.equal(formatQuoteForCopy(await quote(''), {automatic}), '');
@@ -66,10 +66,63 @@ test('copy formats match single automatic, multi-sheet automatic and precise but
 test('multi-sheet automatic copy keeps cents on each row and truncates only the final sum', async () => {
   const { formatQuoteForCopy } = await model;
   const requested = await quote('124*240\n120*120', '1', {customPrice:40});
-  assert.equal(formatQuoteForCopy(requested, {automatic:true}), '124*240 = 119.04元\n120*120 = 57.60元\n两张\n总价格176元');
-  assert.equal(formatQuoteForCopy(requested), '124*240 = 119.04元\n120*120 = 57.6元\n总价格176.64元');
+  assert.equal(formatQuoteForCopy(requested, {automatic:true}), '124*240 1张 = 119.04元\n120*120 1张 = 57.60元\n共两张\n总价格176元');
+  assert.equal(formatQuoteForCopy(requested), '124*240 1张 = 119.04元\n120*120 1张 = 57.60元\n共两张\n总价格176.64元');
   const carriedCents = await quote('100*100\n100*100', '1', {customPrice:0.99});
-  assert.equal(formatQuoteForCopy(carriedCents, {automatic:true}), '100*100 = 0.99元\n100*100 = 0.99元\n两张\n总价格1元');
+  assert.equal(formatQuoteForCopy(carriedCents, {automatic:true}), '100*100 1张 = 0.99元\n100*100 1张 = 0.99元\n共两张\n总价格1元');
+});
+
+test('numbered lines use their own ready-made prices, product rules and weights', async () => {
+  const { formatQuoteForCopy } = await model;
+  const result = await quote('60*90*2*1\n60*90*1*2\n100*100*1*9', '8', {customPrice: 5});
+  assert.deepEqual(result.rows.map(row => row.unitPrice), [18.8,39,60]);
+  assert.equal(result.quantity,4);
+  assert.equal(result.total,136.6);
+  assert.ok(Math.abs(result.weight - (1.08*2.2 + 0.54*2.3)) < 1e-9);
+  const lines = [
+    '条纹60*90 2张 = 37.60元',
+    '菱形方格60*90 1张 = 39.00元',
+    '菠萝纹100*100 1张 = 60.00元'
+  ];
+  assert.equal(formatQuoteForCopy(result,{automatic:true}), [...lines,'共四张','总价格136元'].join('\n'));
+  assert.equal(formatQuoteForCopy(result), [...lines,'共四张','总价格136.6元'].join('\n'));
+  const single = await quote('60*90*2*1','8',{readyMade:false});
+  assert.equal(single.rows[0].unitPrice,45);
+  assert.equal(single.total,48.6);
+  assert.equal(formatQuoteForCopy(await quote('100*100*1*9'),{automatic:true}), '100*100的价格是60元');
+});
+
+test('only distinct products prefix material names, and both copy modes include total quantity', async () => {
+  const { formatQuoteForCopy, summarizeQuote } = await model;
+  const products = await quote('100*100*1*1\n200*200*2*2');
+  const combined = summarizeQuote([...(await quote('100*100','1')).rows, ...(await quote('200*200*2','2')).rows]);
+  const mixed = await quote('100*100\n200*200*2*2','1');
+  const sizes = await quote('100*100*1*1\n200*200*2*1');
+  const named = '条纹100*100 1张 = 40.00元\n菱形方格200*200 2张 = 640.00元\n共三张\n总价格680元';
+  for (const automatic of [true,false]) {
+    for (const input of [products, combined, mixed]) assert.equal(formatQuoteForCopy(input,{automatic}),named);
+    assert.equal(formatQuoteForCopy(sizes,{automatic}),'100*100 1张 = 40.00元\n200*200 2张 = 320.00元\n共三张\n总价格360元');
+  }
+});
+
+test('mixed input keeps the selected price only for unnumbered lines', async () => {
+  const result = await quote('100*100\r\n100*100*2\n 161 * 100 * 1 * 8 \n100*100*1*1','1',{customPrice:75});
+  assert.deepEqual(result.rows.map(row => row.product.编号),['1','1','8','1']);
+  assert.deepEqual(result.rows.map(row => row.unitPrice),[75,75,50,40]);
+  assert.deepEqual(result.rows.map(row => row.splicing),[false,false,true,false]);
+  assert.equal(result.total,345.5);
+});
+
+test('invalid quantity or product blocks copying the entire quote', async () => {
+  const { formatQuoteForCopy } = await model;
+  for (const suffix of ['1*','1*0','1*10','1*abc','1*1*2','*2','0*1','1.5*2']) {
+    const result = await quote('100*100\n\n60*90*' + suffix,'1',{customPrice:50});
+    assert.equal(result.rows[1].valid,false);
+    assert.equal(result.rows[1].lineNumber,3);
+    assert.equal(result.total,50);
+    assert.equal(formatQuoteForCopy(result,{automatic:true}), '');
+    assert.equal(formatQuoteForCopy(result), '');
+  }
 });
 
 test('edited and newly configured weights apply to quantity and both styles', async () => {
@@ -141,8 +194,8 @@ test('pineapple material uses 60 yuan per square metre without invented ready-ma
   assert.ok(result.rows.every(row=>!row.readyMade && row.priceUnit === '㎡'));
   assert.equal(result.total,92.4);
   assert.equal(result.weight,0);
-  assert.equal(formatQuoteForCopy(result,{automatic:true}),'100*100 = 60.00元\n60*90 = 32.40元\n两张\n总价格92元');
-  assert.equal(formatQuoteForCopy(result),'100*100 = 60元\n60*90 = 32.4元\n总价格92.4元');
+  assert.equal(formatQuoteForCopy(result,{automatic:true}),'100*100 1张 = 60.00元\n60*90 1张 = 32.40元\n共两张\n总价格92元');
+  assert.equal(formatQuoteForCopy(result),'100*100 1张 = 60.00元\n60*90 1张 = 32.40元\n共两张\n总价格92.4元');
   assert.equal((await quote('100*200*2','9')).total,240);
 });
 
